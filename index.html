@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Untuk Auliya 🔒</title>
+    <style>
+        :root {
+            --bg-color: #ffe6ea;
+            --main-text: #590d22;
+            --primary-accent: #ff4d6d;
+            --secondary-accent: #ffb3c1;
+            --dark-accent: #c9184a;
+            --shadow: rgba(255, 105, 135, 0.2);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; text-align: center; overflow: hidden;
+            color: var(--main-text); touch-action: manipulation;
+        }
+
+        .screen {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 20px; border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow);
+            width: 90%; max-width: 400px; display: none; 
+            flex-direction: column; align-items: center;
+            z-index: 10; position: relative; box-sizing: border-box;
+        }
+
+        .active { display: flex; animation: fadeIn 0.8s ease-in-out; }
+
+        h1 { color: var(--primary-accent); font-size: 1.6em; margin-bottom: 15px; }
+        p { font-size: 1em; line-height: 1.5; margin-bottom: 15px; }
+
+        input[type="text"] {
+            width: 90%; padding: 12px; margin-bottom: 5px;
+            border: 2px solid var(--secondary-accent); border-radius: 10px;
+            font-size: 1em; outline: none; text-align: center; box-sizing: border-box;
+        }
+        input[type="text"]:focus { border-color: var(--primary-accent); }
+
+        button {
+            background-color: var(--primary-accent); color: white; border: none;
+            padding: 12px 30px; font-size: 1em; font-weight: bold; border-radius: 25px;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3); margin-top: 10px; width: 80%;
+        }
+        button:active { background-color: var(--dark-accent); transform: scale(0.95); }
+
+        .error-msg { color: red; font-size: 0.85em; margin-bottom: 10px; display: none; }
+        .basa-basi-text { font-size: 1.1em; font-weight: bold; color: var(--dark-accent); margin: 3px 0;}
+
+        /* Layar Mini Game */
+        #game-screen { background: transparent; box-shadow: none; pointer-events: none; }
+        #game-ui {
+            background: rgba(255, 255, 255, 0.95); padding: 10px 20px;
+            border-radius: 15px; box-shadow: 0 5px 15px var(--shadow);
+            pointer-events: auto; margin-top: -30vh;
+        }
+        #score-display { font-size: 1.4em; color: var(--primary-accent); font-weight: bold; margin: 0; }
+        
+        .clickable-heart {
+            position: absolute; font-size: 55px; cursor: pointer; user-select: none; 
+            z-index: 100; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- OVERLAY MAGICAL KEJUTAN BARU --- */
+        #surprise-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            /* Latar belakang ungu/pink sangat gelap mempesona */
+            background: radial-gradient(circle, #3d0316 0%, #110006 100%);
+            z-index: 9999; display: none; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: opacity 1s ease-out; overflow: hidden;
+        }
+
+        /* Partikel Kunang-Kunang */
+        .firefly {
+            position: absolute; width: 5px; height: 5px;
+            background: #ffb3c1; border-radius: 50%;
+            box-shadow: 0 0 15px #ffb3c1, 0 0 30px #ff4d6d;
+            animation: floatUp linear infinite;
+        }
+
+        /* Kartu Kaca Bercahaya (Glassmorphism) */
+        .magic-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 105, 135, 0.3);
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            width: 80%; max-width: 320px;
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.4);
+            transform: scale(0.5); opacity: 0;
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .magic-card.show { transform: scale(1); opacity: 1; }
+        
+        .heart-pulse { font-size: 4em; animation: beat 0.7s infinite alternate; margin-bottom: 10px; }
+        
+        /* Teks Kejutan */
+        .magic-text { color: #ffb3c1; font-size: 1.1em; opacity: 0; transition: opacity 1s ease-in; margin: 5px 0; }
+        .magic-text-main { 
+            color: #ffffff; font-size: 2.2em; 
+            text-shadow: 0 0 10px #ff4d6d, 0 0 20px #ff4d6d, 0 0 40px #ff4d6d; 
+            opacity: 0; transition: all 1s ease-out; 
+            transform: translateY(20px); margin: 15px 0; line-height: 1.2;
+        }
+        
+        .magic-text.show { opacity: 1; }
+        .magic-text-main.show { opacity: 1; transform: translateY(0); }
+
+
+        /* Galeri */
+        #gallery-screen { width: 95%; max-width: none; height: 85vh; overflow-y: auto; padding: 20px 10px; -webkit-overflow-scrolling: touch; }
+        .gallery-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px 0; }
+        .polaroid { background: white; padding: 6px 6px 15px 6px; border-radius: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.15); transform: rotate(-2deg); }
+        .polaroid:nth-child(even) { transform: rotate(2deg); }
+        .polaroid img { width: 100%; height: 140px; object-fit: cover; border: 1px solid #eee; }
+        .polaroid-caption { font-family: monospace; font-size: 0.75em; color: #444; margin-top: 5px; font-weight: bold; }
+        .bg-hearts { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { to { transform: scale(1.05); } }
+        @keyframes beat { to { transform: scale(1.2); } }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-hearts" id="bg-hearts"></div>
+
+    <!-- 1: LOGIN -->
+    <div class="screen active" id="login-screen">
+        <h1>Sistem Keamanan 🔒</h1>
+        <p style="font-size: 0.9em;">Hanya untuk orang spesial buat aku.</p>
+        <p style="font-size: 0.8em; color: var(--dark-accent);">Clue: Orang Spesial buat aku</p>
+        <input type="text" id="nameInput" placeholder="Ketik namamu..." autocomplete="off">
+        <div class="error-msg" id="error-msg">Hmm, salah fokus ya? Coba lagi ya cantik</div>
+        <button onclick="checkLogin()">Masuk ➔</button>
+    </div>
+
+    <!-- 2: BASA BASI -->
+    <div class="screen" id="chat-screen">
+        <div style="font-size: 2.5em; margin-bottom: 5px;">👋🤍</div>
+        <h1>Akses Diterima!</h1>
+        <p class="basa-basi-text">Halo sayangnya aku,</p>
+        <p class="basa-basi-text">Cantiknya aku,</p>
+        <p class="basa-basi-text">Manisnya aku,</p>
+        <p style="font-size: 0.9em; margin-top: 10px;">Selamat datang! 😜<br>Biar seru, main game kecil dulu yuk. Tangkap 10 hati yang jatuh!</p>
+        <button onclick="startGame()">Mulai Main! 🎮</button>
+    </div>
+
+    <!-- 3: GAME TANGKAP HATI -->
+    <div class="screen" id="game-screen">
+        <div id="game-ui">
+            <h2 id="score-display">Skor: 0 / 10</h2>
+        </div>
+    </div>
+
+    <!-- OVERLAY MAGICAL KEJUTAN -->
+    <div id="surprise-overlay">
+        <div id="fireflies-container"></div>
+        <div class="magic-card" id="magic-card">
+            <div class="heart-pulse">💖</div>
+            <p class="magic-text" id="magic-t1">Selamat sayang nya akuuuu😘</p>
+            <h1 class="magic-text-main" id="magic-t2">AULIYA,<br>I LOVE YOU!</h1>
+            <p class="magic-text" id="magic-t3">Sayang banget sama kamu 🥰</p>
+        </div>
+    </div>
+
+    <!-- 4: GALERI -->
+    <div class="screen" id="gallery-screen">
+        <h1 style="font-size: 1.4em;">Hal Hal berharga buat akuuu✨</h1>
+        <p style="font-size: 0.85em;">Coba liat deh, cantik banget sih pacar aku:</p>
+        
+        <div class="gallery-container">
+            <div class="polaroid"><img src="foto1.jpg"><div class="polaroid-caption">Cantiknya akuuu ✨</div></div>
+            <div class="polaroid"><img src="foto2.jpg"><div class="polaroid-caption">Bidadari duniaku 🥰</div></div>
+            <div class="polaroid"><img src="foto3.jpg"><div class="polaroid-caption">Kesayangan aku nih 💖</div></div>
+            <div class="polaroid"><img src="foto4.jpg"><div class="polaroid-caption">Senyumnya bikin meleleh 🫠</div></div>
+            <div class="polaroid"><img src="foto5.jpg"><div class="polaroid-caption">Manisnya kebangetan! 🌸</div></div>
+            <div class="polaroid"><img src="foto6.jpg"><div class="polaroid-caption">Pacar siapa sih ini 🥺</div></div>
+            <div class="polaroid"><img src="foto7.jpg"><div class="polaroid-caption">Gemesin bangettt 🤏</div></div>
+            <div class="polaroid"><img src="foto8.jpg"><div class="polaroid-caption">Bikin jatuh cinta terus 💘</div></div>
+            <div class="polaroid"><img src="foto9.jpg"><div class="polaroid-caption">My everything 🤍</div></div>
+            <div class="polaroid"><img src="foto10.jpg"><div class="polaroid-caption">Masa depanku 🥰🎓</div></div>
+        </div>
+        
+        <button onclick="showFinal()">Lanjut ➔</button>
+    </div>
+
+    <!-- 5: FINAL -->
+    <div class="screen" id="final-screen">
+        <div style="font-size: 3em; margin-bottom: 5px; animation: pulse 0.5s infinite alternate;">🎓💖</div>
+        <h1>SE-LA-MAT!</h1>
+        <p style="font-size: 0.9em; text-align: justify;">sayang semangat ya aku yakin kamu psti bisa menggapai cita cita kamu. buktiin kalo kamu bisa sayangg</p>
+        <p style="font-size: 0.9em; text-align: justify;">Kamu itu hebat! Usaha kamu ga akan sia-sia. semangat sayang, ada aku yang selalu dukung kamu di segala halnya.</p>
+        <p style="font-weight: bold; color: var(--dark-accent);">I love you sayang! 🥰</p>
+    </div>
+
+    <script>
+        function switchScreen(fromId, toId) {
+            document.getElementById(fromId).classList.remove('active');
+            document.getElementById(toId).classList.add('active');
+        }
+
+        // Cek Login
+        function checkLogin() {
+            const name = document.getElementById('nameInput').value.toLowerCase().trim();
+            const errorMsg = document.getElementById('error-msg');
+            if (name.includes('auliya') || name.includes('ayu') || name.includes('azkia')) {
+                switchScreen('login-screen', 'chat-screen');
+                startBgHearts(600); 
+            } else {
+                errorMsg.style.display = 'block';
+                errorMsg.innerText = "Coba ketik 'Auliya' 😜";
+            }
+        }
+
+        // Mini Game 
+        let score = 0;
+        let gameInterval;
+
+        function startGame() {
+            switchScreen('chat-screen', 'game-screen');
+            score = 0;
+            document.getElementById('score-display').innerText = `Skor: 0 / 10`;
+            gameInterval = setInterval(spawnClickableHeart, 500);
+        }
+
+        function spawnClickableHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '💖';
+            heart.classList.add('clickable-heart');
+            
+            heart.style.left = (Math.random() * 80 + 5) + 'vw';
+            heart.style.top = '-10vh';
+            
+            const fallDuration = Math.random() * 1.5 + 2;
+            heart.style.transition = `top ${fallDuration}s linear`;
+            
+            document.body.appendChild(heart);
+            requestAnimationFrame(() => { heart.style.top = '110vh'; });
+
+            heart.ontouchstart = heart.onclick = function(e) {
+                e.preventDefault(); 
+                score++;
+                document.getElementById('score-display').innerText = `Skor: ${score} / 10`;
+                
+                this.innerHTML = '✨'; 
+                this.style.transform = 'scale(1.5)';
+                this.style.opacity = '0';
+                this.style.pointerEvents = 'none'; 
+                
+                setTimeout(() => { this.remove(); }, 200);
+
+                if (score >= 10) {
+                    clearInterval(gameInterval);
+                    document.querySelectorAll('.clickable-heart').forEach(el => el.remove());
+                    triggerMagicSurprise();
+                }
+            };
+
+            setTimeout(() => { if(heart.parentElement) heart.remove(); }, fallDuration * 1000);
+        }
+
+        // Efek Kejutan Magical
+        function triggerMagicSurprise() {
+            const overlay = document.getElementById('surprise-overlay');
+            const card = document.getElementById('magic-card');
+            const firefliesContainer = document.getElementById('fireflies-container');
+            const t1 = document.getElementById('magic-t1');
+            const t2 = document.getElementById('magic-t2');
+            const t3 = document.getElementById('magic-t3');
+            
+            overlay.style.display = 'flex';
+            
+            // Bikin kunang-kunang pink berterbangan
+            for(let i = 0; i < 35; i++) {
+                let firefly = document.createElement('div');
+                firefly.classList.add('firefly');
+                firefly.style.left = Math.random() * 100 + 'vw';
+                firefly.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                firefly.style.animationDelay = (Math.random() * 2) + 's';
+                firefliesContainer.appendChild(firefly);
+            }
+
+            // Munculin Kartu & Tulisan secara bertahap
+            setTimeout(() => { card.classList.add('show'); }, 300);
+            setTimeout(() => { t1.classList.add('show'); }, 1500);
+            setTimeout(() => { t2.classList.add('show'); }, 3000); // I LOVE YOU nyala
+            setTimeout(() => { t3.classList.add('show'); }, 4500);
+
+            // Setelah dia puas baca (tunggu 7.5 detik), pindah ke Galeri
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    firefliesContainer.innerHTML = ''; // Hapus efek
+                    switchScreen('game-screen', 'gallery-screen');
+                    startBgHearts(600); // Normalin lagi hujan hatinya
+                }, 1000);
+            }, 8500);
+        }
+
+        function showFinal() {
+            switchScreen('gallery-screen', 'final-screen');
+        }
+
+        function startBgHearts(speed) {
+            if (window.bgHeartInterval) clearInterval(window.bgHeartInterval);
+            window.bgHeartInterval = setInterval(() => {
+                const heart = document.createElement('div');
+                const symbols = ['🤍', '🌸', '✨']; 
+                heart.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                heart.style.position = 'absolute';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-5vh';
+                heart.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                heart.style.opacity = Math.random() * 0.4 + 0.1;
+                heart.style.transition = 'transform 4s linear, top 4s linear';
+                heart.classList.add('bg-hearts');
+                
+                document.getElementById('bg-hearts').appendChild(heart);
+                requestAnimationFrame(() => {
+                    heart.style.top = '100vh';
+                    heart.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+                });
+                setTimeout(() => { heart.remove(); }, 4000);
+            }, speed);
+        }
+    </script>
+</body>
+</html>
